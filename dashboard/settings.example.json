@@ -1,0 +1,16 @@
+{
+  "OPENROUTER_API_KEY": "",
+  "ANTHROPIC_API_KEY": "",
+  "OPENAI_API_KEY": "",
+  "MCP_SERVER_URL": "http://127.0.0.1:8000",
+  "API_SERVER_URL": "http://localhost:3001",
+  "OLLAMA_ENDPOINT": "http://localhost:11434",
+  "MODEL_FORGE": "openrouter/anthropic/claude-sonnet-4",
+  "MODEL_SENTINEL": "openrouter/anthropic/claude-sonnet-4",
+  "MODEL_ORACLE": "openrouter/deepseek/deepseek-chat-v3.1",
+  "MODEL_NEXUS": "openrouter/deepseek/deepseek-chat-v3.1",
+  "MODEL_SCRIBE": "openrouter/deepseek/deepseek-chat-v3.1",
+  "PROJECT_DIR": "",
+  "TMUX_PREFIX": "hive",
+  "AUTO_ACCEPT": true
+}

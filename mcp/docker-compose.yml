@@ -1,0 +1,156 @@
+# =============================================================================
+# HIVEMIND MULTI-ORCHESTRATOR SETUP
+# =============================================================================
+#
+# Run multiple isolated orchestrators for different networks/projects.
+#
+# Usage:
+#   docker compose up -d moa-orch     # Start MOA orchestrator
+#   docker compose up -d dot-orch     # Start DOT orchestrator
+#   docker compose up -d              # Start all
+#
+#   docker compose exec moa-orch tmux attach -t conductor
+#
+# =============================================================================
+
+services:
+  # ===========================================================================
+  # HOME LAB ORCHESTRATOR
+  # ===========================================================================
+  home-orch:
+    build: .
+    image: hivemind-orch
+    container_name: home-orch
+    hostname: home-orch
+    
+    volumes:
+      # Project workspace
+      - ~/projects:/workspace
+      # SSH keys for reaching other machines
+      - ~/.ssh:/home/hive/.ssh:ro
+      # Persist tmux sessions across restarts
+      - home-tmux:/tmp/tmux-1000
+    
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - HIVEMIND_TMUX_PREFIX=home
+      - START_MCP=true
+      - MCP_PORT=8000
+    
+    ports:
+      - "8000:8000"  # MCP server
+    
+    # Keep running
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+  # ===========================================================================
+  # MOA ORCHESTRATOR (Municipality of Anchorage)
+  # ===========================================================================
+  moa-orch:
+    build: .
+    image: hivemind-orch
+    container_name: moa-orch
+    hostname: moa-orch
+    
+    volumes:
+      # MOA-specific projects only
+      - ~/projects/moa:/workspace
+      # MOA SSH keys
+      - ~/.ssh/moa:/home/hive/.ssh:ro
+      - moa-tmux:/tmp/tmux-1000
+    
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - HIVEMIND_TMUX_PREFIX=moa
+      - START_MCP=true
+      - MCP_PORT=8001
+    
+    ports:
+      - "8001:8000"
+    
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+    
+    # Network isolation - MOA orch can only reach MOA network
+    # Uncomment and configure for your setup
+    # networks:
+    #   - moa-net
+
+  # ===========================================================================
+  # DOT ORCHESTRATOR (Department of Transportation)
+  # ===========================================================================
+  dot-orch:
+    build: .
+    image: hivemind-orch
+    container_name: dot-orch
+    hostname: dot-orch
+    
+    volumes:
+      - ~/projects/dot:/workspace
+      - ~/.ssh/dot:/home/hive/.ssh:ro
+      - dot-tmux:/tmp/tmux-1000
+    
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - HIVEMIND_TMUX_PREFIX=dot
+      - START_MCP=true
+      - MCP_PORT=8002
+    
+    ports:
+      - "8002:8000"
+    
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+  # ===========================================================================
+  # VECTOR BOREALIS ORCHESTRATOR (Robotics)
+  # ===========================================================================
+  vector-orch:
+    build: .
+    image: hivemind-orch
+    container_name: vector-orch
+    hostname: vector-orch
+    
+    volumes:
+      - ~/projects/vector-borealis:/workspace
+      - ~/.ssh:/home/hive/.ssh:ro
+      - vector-tmux:/tmp/tmux-1000
+    
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - HIVEMIND_TMUX_PREFIX=vector
+      - START_MCP=true
+      - MCP_PORT=8003
+    
+    ports:
+      - "8003:8000"
+    
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
+
+# =============================================================================
+# PERSISTENT VOLUMES
+# =============================================================================
+volumes:
+  home-tmux:
+  moa-tmux:
+  dot-tmux:
+  vector-tmux:
+
+# =============================================================================
+# NETWORKS (Optional - for network isolation)
+# =============================================================================
+# networks:
+#   moa-net:
+#     driver: bridge
+#   dot-net:
+#     driver: bridge

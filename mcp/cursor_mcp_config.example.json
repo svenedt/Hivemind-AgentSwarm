@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "hivemind": {
+      "command": "python",
+      "args": [
+        "/path/to/hivemind_mcp/hivemind_mcp.py"
+      ],
+      "env": {
+        "HIVEMIND_PROJECT_DIR": "/home/user/projects",
+        "HIVEMIND_TMUX_PREFIX": "hive"
+      }
+    }
+  }
+}
